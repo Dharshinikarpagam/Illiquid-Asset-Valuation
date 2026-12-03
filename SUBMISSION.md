@@ -58,31 +58,23 @@ The model uses nine features describing previous trading activity and bond chara
 
 Group-wise conformal calibration uses absolute prediction residuals from a separate calibration dataset.
 
-Let:
-
-- (\hat{y}(x)) = predicted bond price for input (x).
-- (g) = selected liquidity group.
-- (q_g) = calibration threshold for liquidity group (g).
-
-The prediction interval is calculated as follows:
-
 **Lower Prediction Bound:**
 
-[
-L(x)=\hat{y}(x)-q_g
-]
+L(x) = y_hat(x) - q_g
 
 **Upper Prediction Bound:**
 
-[
-U(x)=\hat{y}(x)+q_g
-]
+U(x) = y_hat(x) + q_g
 
 **Uncertainty Interval Width:**
 
-[
-W(x)=U(x)-L(x)=2q_g
-]
+W(x) = U(x) - L(x) = 2 * q_g
+Where:
+- y_hat(x) = Predicted bond price
+- q_g = Calibrated error threshold for liquidity group g
+- L(x) = Lower prediction limit
+- U(x) = Upper prediction limit
+- W(x) = Total prediction interval width
 
 The nominal confidence level is 95%. Different liquidity groups have separate calibration thresholds to account for differences in prediction errors.
 
