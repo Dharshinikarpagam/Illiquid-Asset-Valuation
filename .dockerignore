@@ -1,0 +1,13 @@
+.venv/
+.venv-win/
+__pycache__/
+.pytest_cache/
+*.pyc
+.git/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+data/raw/
+data/processed/
+notebooks/
+analysis/

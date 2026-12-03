@@ -1,0 +1,22 @@
+{
+    "features": [
+        "previous_price",
+        "previous_trade_count",
+        "previous_qvolume",
+        "previous_dvolume",
+        "bond_age",
+        "bond_maturity",
+        "bond_amt_outstanding",
+        "ff12num",
+        "days_since_previous_trade"
+    ],
+    "target": "pr",
+    "confidence_level": 0.95,
+    "global_threshold": 1.6697134002514957,
+    "liquidity_thresholds": {
+        "Illiquid": 4.0310224270868815,
+        "Liquid": 1.5469375057105594,
+        "Moderately Liquid": 3.1218221519434195,
+        "No Training Classification": 1.0569221036474374
+    }
+}
