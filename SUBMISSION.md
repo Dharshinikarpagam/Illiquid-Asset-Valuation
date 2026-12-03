@@ -1,11 +1,11 @@
 # Yubi Engineering Campus Challenge – Problem 2
 
-**Problem Title:** Illiquid Asset Valuation & Uncertainty Calibration
-**Candidate Name:** Dharshini K
-**Institution:** MIT, Anna University
-**College Roll Number:** 2023503521
-**GitHub Repository:** TO_BE_ADDED
-**Target Commit SHA:** TO_BE_ADDED
+Problem Title: Illiquid Asset Valuation & Uncertainty Calibration
+Candidate Name:Dharshini K
+Institution: MIT, Anna University
+College Roll Number: 2023503521
+GitHub Repository: https://github.com/Dharshinikarpagam/Illiquid-Asset-Valuation
+Target Commit SHA: 7af0fb81457a97bebb7c5e00da74caf2e8897ca9
 
 ## 1. Problem Definition
 
