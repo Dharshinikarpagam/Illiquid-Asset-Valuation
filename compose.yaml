@@ -1,0 +1,30 @@
+
+services:
+  illiquid-valuation:
+    build:
+      context: .
+      target: production
+    image: illiquid-valuation:latest
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  sample-evaluation:
+    image: illiquid-valuation:latest
+    depends_on:
+      illiquid-valuation:
+        condition: service_healthy
+    command: ["python", "scripts/smoke_test.py"]
+    environment:
+      API_URL: http://illiquid-valuation:8000
+    restart: "no"
