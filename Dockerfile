@@ -11,23 +11,34 @@ COPY frontend/ ./
 RUN npm run build
 
 
-# Stage 2: Run Python backend
-FROM python:3.14-slim
+# Stage 2: Automated testing environment
+FROM python:3.14-slim AS test
 
 WORKDIR /app
 
-# Install pinned Python dependencies
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+COPY src/ ./src/
+COPY models/ ./models/
+COPY tests/ ./tests/
+
+RUN python -m pytest tests/ -v
+
+
+# Stage 3: Production application
+FROM python:3.14-slim AS production
+
+WORKDIR /app
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend source and saved model
 COPY src/ ./src/
 COPY models/ ./models/
 
-# Copy production React build
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
-# Start FastAPI
 EXPOSE 8000
 
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
