@@ -2,9 +2,10 @@
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,6 +24,27 @@ app = FastAPI(
     description="Predicts bond prices with uncertainty intervals.",
     version="1.0.0"
 )
+
+
+# Handle validation errors safely
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    safe_errors = [
+        {
+            "type": error["type"],
+            "loc": error["loc"],
+            "msg": error["msg"]
+        }
+        for error in exc.errors()
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": safe_errors}
+    )
 
 
 # CORS configuration for local frontend development
