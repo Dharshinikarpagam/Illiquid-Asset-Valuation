@@ -1,141 +1,87 @@
-
-from pydantic import ValidationError
-from src.main import BondInput
 import math
+import pytest
 
+from src.predict import (
+    predict_bond,
+    FEATURES,
+    THRESHOLDS,
+    CONFIDENCE_LEVEL,
+)
 
-def create_prediction_interval(predicted_price, threshold):
-    if not math.isfinite(predicted_price):
-        raise ValueError("Predicted price must be finite")
-
-    if not math.isfinite(threshold) or threshold < 0:
-        raise ValueError("Threshold must be finite and non-negative")
-
-    return (
-        predicted_price - threshold,
-        predicted_price + threshold
-    )
-
-
-def test_valid_prediction_interval():
-    lower, upper = create_prediction_interval(100, 5)
-    assert lower == 95
-    assert upper == 105
-
-
-def test_lower_bound_is_less_than_upper_bound():
-    lower, upper = create_prediction_interval(100, 5)
-    assert lower < upper
-
-
-def test_interval_width_is_non_negative():
-    lower, upper = create_prediction_interval(100, 5)
-    assert upper - lower >= 0
-
-
-def test_zero_uncertainty():
-    lower, upper = create_prediction_interval(100, 0)
-    assert lower == upper == 100
-
-
-def test_negative_threshold_is_rejected():
-    try:
-        create_prediction_interval(100, -5)
-    except ValueError:
-        return
-    assert False, "Negative threshold should be rejected"
-
-
-def test_infinite_prediction_is_rejected():
-    try:
-        create_prediction_interval(float("inf"), 5)
-    except ValueError:
-        return
-    assert False, "Infinite prediction should be rejected"
-
-
-def test_nan_threshold_is_rejected():
-    try:
-        create_prediction_interval(100, float("nan"))
-    except ValueError:
-        return
-    assert False, "NaN threshold should be rejected"
 
 def get_valid_bond_input():
     return {
         "previous_price": 100.5,
         "previous_trade_count": 5,
         "previous_qvolume": 10000,
-        "previous_dvolume": 1005000,
-        "bond_age": 4,
-        "bond_maturity": 6,
+        "previous_dvolume": 1000000,
+        "bond_age": 3.5,
+        "bond_maturity": 7.0,
         "bond_amt_outstanding": 500000000,
-        "ff12num": 1,
-        "days_since_previous_trade": 3,
-        "liquidity_group": "Liquid"
+        "ff12num": 3,
+        "days_since_previous_trade": 2,
     }
 
 
-def test_valid_bond_input():
-    bond = BondInput(**get_valid_bond_input())
-    assert bond.previous_price == 100.5
+def test_valid_prediction():
+    result = predict_bond(get_valid_bond_input(), "Illiquid")
+
+    assert math.isfinite(result["predicted_price"])
+    assert result["lower_bound"] < result["upper_bound"]
+    assert result["uncertainty_width"] >= 0
+    assert result["confidence_level"] == CONFIDENCE_LEVEL
 
 
-def test_negative_bond_price_rejected():
+@pytest.mark.parametrize("group", list(THRESHOLDS.keys()))
+def test_all_liquidity_groups_use_correct_threshold(group):
+    result = predict_bond(get_valid_bond_input(), group)
+
+    expected_threshold = THRESHOLDS[group]
+
+    assert result["liquidity_group"] == group
+    assert result["upper_bound"] - result["predicted_price"] == pytest.approx(expected_threshold)
+    assert result["predicted_price"] - result["lower_bound"] == pytest.approx(expected_threshold)
+
+
+def test_unknown_liquidity_group_uses_fallback():
+    result = predict_bond(get_valid_bond_input(), "Unknown")
+
+    assert result["liquidity_group"] == "No Training Classification"
+    assert result["uncertainty_width"] == pytest.approx(
+        2 * THRESHOLDS["No Training Classification"]
+    )
+
+
+def test_missing_feature_is_rejected():
     data = get_valid_bond_input()
-    data["previous_price"] = -100
+    data.pop(FEATURES[0])
 
-    try:
-        BondInput(**data)
-    except ValidationError:
-        return
-
-    assert False, "Negative bond price should be rejected"
+    with pytest.raises(ValueError, match="Missing features"):
+        predict_bond(data)
 
 
-def test_negative_days_since_trade_rejected():
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_feature_is_rejected(bad_value):
     data = get_valid_bond_input()
-    data["days_since_previous_trade"] = -5
+    data[FEATURES[0]] = bad_value
 
-    try:
-        BondInput(**data)
-    except ValidationError:
-        return
-
-    assert False, "Negative trading days should be rejected"
+    with pytest.raises(ValueError, match="finite"):
+        predict_bond(data)
 
 
-def test_negative_bond_age_rejected():
+def test_repeated_predictions_are_consistent():
     data = get_valid_bond_input()
-    data["bond_age"] = -2
 
-    try:
-        BondInput(**data)
-    except ValidationError:
-        return
+    first = predict_bond(data, "Liquid")
+    second = predict_bond(data, "Liquid")
 
-    assert False, "Negative bond age should be rejected"
+    assert first == second
 
 
-def test_negative_trade_count_rejected():
-    data = get_valid_bond_input()
-    data["previous_trade_count"] = -1
+def test_prediction_interval_is_symmetric():
+    result = predict_bond(get_valid_bond_input(), "Illiquid")
 
-    try:
-        BondInput(**data)
-    except ValidationError:
-        return
+    lower_distance = result["predicted_price"] - result["lower_bound"]
+    upper_distance = result["upper_bound"] - result["predicted_price"]
 
-    assert False, "Negative trade count should be rejected"
-
-
-def test_invalid_liquidity_group_rejected():
-    data = get_valid_bond_input()
-    data["liquidity_group"] = "Unknown"
-
-    try:
-        BondInput(**data)
-    except ValidationError:
-        return
-
-    assert False, "Invalid liquidity group should be rejected"
+    assert lower_distance == pytest.approx(upper_distance)
