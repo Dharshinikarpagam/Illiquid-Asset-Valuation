@@ -28,8 +28,10 @@ WORKDIR /app
 
 COPY --from=dependencies /install /usr/local
 
+COPY requirements.txt .
+COPY requirements-dev.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install pytest==8.4.2
+    pip install -r requirements-dev.txt
 
 COPY src/ ./src/
 COPY models/ ./models/
