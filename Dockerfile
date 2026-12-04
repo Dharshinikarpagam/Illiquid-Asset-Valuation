@@ -17,7 +17,8 @@ FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd3190
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --prefix=/install -r requirements.txt
 
 
 # Stage 3: Automated testing
@@ -27,7 +28,8 @@ WORKDIR /app
 
 COPY --from=dependencies /install /usr/local
 
-RUN pip install --no-cache-dir pytest==8.4.2
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install pytest==8.4.2
 
 COPY src/ ./src/
 COPY models/ ./models/
