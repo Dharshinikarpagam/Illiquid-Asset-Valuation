@@ -22,7 +22,6 @@ RUN pip install --no-cache-dir -r requirements-dev.txt
 COPY src/ ./src/
 COPY models/ ./models/
 COPY tests/ ./tests/
-
 RUN python -m pytest tests/ -v
 
 
@@ -36,6 +35,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
 COPY models/ ./models/
+COPY scripts/ ./scripts/
 
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
