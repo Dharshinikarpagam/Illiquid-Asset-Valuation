@@ -5,7 +5,7 @@
 **Institution:** MIT, Anna University  
 **College Roll Number:** 2023503521  
 **GitHub Repository:** https://github.com/Dharshinikarpagam/Illiquid-Asset-Valuation  
-**Frozen Commit SHA:** To be provided separately to the campus coordinator after the final commit.
+**Frozen Commit SHA:** 3dabb79a4174ed6fcd9788972e697a2b941b63c8
 
 ## 1. Problem Definition
 
