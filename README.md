@@ -10,27 +10,27 @@
 
 ## 1. Project Overview
 
-Illiquid Asset Valuation is a machine-learning-based application designed to estimate prices of fixed-income instruments, particularly corporate bonds that are not actively traded.
+Illiquid Asset Valuation is a machine-learning-based application designed to estimate prices for fixed-income instruments, particularly corporate bonds that are not actively traded.
 
-Unlike actively traded bonds, illiquid bonds have limited transaction data, making their valuation challenging.
+Illiquid bonds have limited transaction data, making price estimation challenging.
 
 This project develops an inference engine that:
 
-- Predicts bond prices using historical transaction information.
-- Estimates uncertainty around each predicted price.
+- Predicts the next recorded bond transaction price using historical transaction information.
+- Estimates uncertainty around each prediction.
 - Generates prediction intervals using conformal calibration.
 - Adjusts uncertainty intervals according to liquidity groups.
 - Provides an interactive React dashboard for users.
 
-The system returns a point estimate along with lower and upper prediction bounds.
+The system returns a point estimate along with lower and upper prediction bounds. It does not claim to determine guaranteed fair value on dates without transactions.
 
 ## 2. Problem Statement
 
-Develop an inference engine to price non-actively traded fixed-income instruments and provide point estimates accompanied by mathematically sound uncertainty metrics.
+Develop an inference engine to price non-actively traded fixed-income instruments and provide point estimates accompanied by mathematically grounded uncertainty metrics.
 
 The main challenge is that illiquid bonds have fewer transactions and greater uncertainty in their observed prices.
 
-The proposed solution uses historical bond transaction features and group-wise conformal calibration to estimate prices and quantify prediction uncertainty.
+The proposed solution uses historical bond transaction features and group-wise conformal calibration to estimate prices and communicate prediction uncertainty.
 
 ## 3. Technology Stack
 
@@ -43,7 +43,7 @@ The proposed solution uses historical bond transaction features and group-wise c
 | Model Storage | Joblib |
 | Uncertainty Calibration | Conformal Prediction |
 | Containerization | Docker, Docker Compose |
-| API Testing | FastAPI Swagger UI |
+| API Documentation | FastAPI Swagger UI |
 | Automated Testing | Pytest |
 
 ## 4. System Architecture
@@ -90,11 +90,9 @@ The model uses the following nine features:
 8. FF12 Number
 9. Days Since Previous Trade
 
-### 5.2 Model Training
+### 5.2 Model Configuration
 
-The prediction model used is:
-
-**HistGradientBoostingRegressor**
+The prediction model is HistGradientBoostingRegressor.
 
 Configuration:
 
@@ -109,7 +107,7 @@ The dataset is split chronologically into training, calibration, and testing por
 
 Conformal prediction is used to estimate uncertainty around predicted bond prices.
 
-The model calculates absolute residuals on the calibration dataset and obtains group-specific uncertainty thresholds.
+The model calculates absolute prediction residuals on a separate calibration dataset and obtains group-specific uncertainty thresholds.
 
 For a predicted price:
 
@@ -125,7 +123,7 @@ Different liquidity groups receive different calibration thresholds because thei
 
 ## 6. Evaluation Results
 
-The model was evaluated using an out-of-sample test dataset.
+The model was evaluated using a chronological out-of-sample test dataset.
 
 ### Overall Performance
 
@@ -146,16 +144,14 @@ The model was evaluated using an out-of-sample test dataset.
 | Moderately Liquid | 0.8178 | 1.2877 | 96.74% |
 | Unclassified | 0.3552 | 0.7051 | 94.12% |
 
-The results show that prediction uncertainty differs across liquidity groups.
+The results show that prediction uncertainty differs across liquidity groups. Illiquid bonds receive wider prediction intervals because their prediction errors are comparatively higher.
 
-Illiquid bonds have wider prediction intervals because their transaction information is less frequent and their observed prices are more uncertain.
-
-**Note:** The prediction target is the next recorded transaction price. The model does not establish a guaranteed fair-market value for a bond on a date when no transaction occurs. Prediction intervals are empirical uncertainty estimates, not guarantees.
+**Note:** The prediction target is the next recorded transaction price, not a guaranteed fair-market value on a date without a transaction. Prediction intervals are empirical uncertainty estimates, not guarantees.
 
 ## 7. Project Structure
 
 ```text
-IlliquidValuation/
+Illiquid-Asset-Valuation/
 │
 ├── frontend/
 │   ├── src/
@@ -180,6 +176,7 @@ IlliquidValuation/
 │   └── calibration_thresholds.json
 │
 ├── tests/
+│   ├── test_api.py
 │   └── test_invariants.py
 │
 ├── scripts/
@@ -211,7 +208,7 @@ IlliquidValuation/
 
 ```bash
 git clone https://github.com/Dharshinikarpagam/Illiquid-Asset-Valuation.git
-cd IlliquidValuation
+cd Illiquid-Asset-Valuation
 ```
 
 ### One-Command Execution
@@ -222,10 +219,10 @@ From the project root directory, run:
 docker compose up --build
 ```
 
-This single command performs the complete application execution workflow:
+This command performs the application execution workflow:
 
 1. Builds the React frontend using Vite.
-2. Installs the pinned Python dependencies and builds the backend.
+2. Installs the pinned Python dependencies.
 3. Runs automated tests during the Docker build.
 4. Starts the FastAPI application.
 5. Waits until the API health check succeeds.
@@ -249,8 +246,6 @@ Press `Ctrl + C` in the terminal and run:
 ```bash
 docker compose down
 ```
-
-The complete application build and sample evaluation are designed to run through the single command shown above.
 
 ## 9. API Usage
 
@@ -290,7 +285,7 @@ Example response:
 }
 ```
 
-The numerical response above is an example from the saved model's earlier test run.
+The numerical response above is an example from a saved-model test run.
 
 ## 10. Key Features
 
@@ -302,7 +297,7 @@ The numerical response above is an example from the saved model's earlier test r
 - Prediction history in the browser.
 - REST API using FastAPI.
 - Docker-based deployment.
-- Automated invariant testing using Pytest.
+- Automated API and prediction-invariant tests using Pytest.
 - Automated sample prediction using Docker Compose.
 - Saved model and calibration configuration for inference without retraining.
 
